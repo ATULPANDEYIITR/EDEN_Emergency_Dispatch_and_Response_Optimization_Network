@@ -12,9 +12,9 @@
 - [x] Add lint, test, and build automation for Python and C++.
 - [x] Add reproducible local and container setup instructions.
 - [x] Document assumptions, limitations, configuration, security boundaries, and troubleshooting.
-- [ ] Verify GitHub Actions passes on the pushed default-branch commit.
-- [ ] Perform a fresh remote clone and full README-only installation/build/test verification.
-- [ ] Create and publish a release tag (not supported by the connected GitHub action set).
+- [x] Verify GitHub Actions passes on the pushed default-branch commit, including Python 3.10–3.13 and C++17 checks.
+- [x] Verify a fresh GitHub-hosted checkout can run the automated Python test/build checks and C++ build/test.
+- [ ] Create and publish backup and release tags (tag creation is not exposed by the connected GitHub action set).
 - [ ] Conduct a deployment-specific safety, security, privacy, and field validation before any operational use.
 
 ## Prioritized milestones

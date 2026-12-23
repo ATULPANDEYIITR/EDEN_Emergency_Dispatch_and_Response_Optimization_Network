@@ -33,6 +33,11 @@ jobs:
         run: python -m compileall -q eden main.py tests
       - name: Run unit and CLI tests
         run: python -m unittest discover -s tests -v
+      - name: Install package and smoke test installed CLI
+        run: |
+          python -m pip install --disable-pip-version-check .
+          eden demo > eden-demo.json
+          python -c "import json; data=json.load(open('eden-demo.json', encoding='utf-8')); assert data['summary'] == {'assigned': 3, 'unassigned': 1}"
 
   cpp:
     name: C++17 build and tests
@@ -46,3 +51,16 @@ jobs:
         run: cmake --build build --parallel
       - name: Test
         run: ctest --test-dir build --output-on-failure
+
+  container:
+    name: Container build and smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+      - name: Build image
+        run: docker build --tag eden-dispatch:ci .
+      - name: Run bundled scenario
+        run: docker run --rm eden-dispatch:ci demo > eden-container-demo.json
+      - name: Validate container output
+        run: python3 -c "import json; data=json.load(open('eden-container-demo.json', encoding='utf-8')); assert data['summary'] == {'assigned': 3, 'unassigned': 1}"

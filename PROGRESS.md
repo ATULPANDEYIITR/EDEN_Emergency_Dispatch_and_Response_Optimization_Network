@@ -12,8 +12,8 @@ Updated: 2026-12-23
 - Added 20 Python unit/CLI tests, CTest coverage, GitHub Actions CI, Dependabot, Docker packaging, `.env.example`, `PLAN.md`, `CHANGELOG.md`, security guidance, and operational documentation.
 - Local verification passed: Python bytecode compilation; 20/20 Python tests; CMake configure/build; 1/1 CTest. Sample output assigned three incidents and left the unsupported hazmat request unassigned.
 - Built the Python wheel with the locally installed build backend and verified the installed CLI can load its bundled demo data.
-- First remote CI run found Ruff import-order and deprecated-import findings; those code issues were corrected. The C++ build/test job passed on that run.
-- Updated GitHub Actions references to v7 after Dependabot exposed the newer action releases and the hosted runner warned about Node 20 deprecation.
+- CI first exposed Ruff import-order and deprecated-import findings. Corrected the Python imports and compatibility launcher; the final CI run on commit `a1e512ddced167fb72719040a94d0c532051a328` passed all five jobs: Python 3.10, 3.11, 3.12, 3.13 and C++17 build/tests.
+- Updated CI actions to v7 after the hosted runner warned about Node 20 deprecation and Dependabot supplied v7 updates.
 
 ## Decisions
 
@@ -24,9 +24,8 @@ Updated: 2026-12-23
 
 ## Pending / limitations
 
-- Verify the GitHub Actions run on the final pushed default-branch commit.
-- A fresh remote clone cannot be performed through the connected GitHub actions; CI performs a fresh GitHub-hosted checkout, while local tests run from the clean authored workspace.
-- Create a `backup-before-agent` tag and release tag if a Git interface with tag creation becomes available.
-- Docker could not be built locally because the Docker CLI is unavailable in this execution environment.
+- Extend CI to run a clean package-install/installed CLI smoke test and a container build/run smoke test, then verify that workflow.
+- Create backup and release tags if a Git interface with tag creation becomes available.
+- Docker could not be built locally because the Docker CLI is unavailable in this execution environment; a GitHub-hosted container job is being added to validate the Dockerfile.
 - The standard isolated package-install attempt could not download its build backend because package-network access is disabled; a local-backend wheel build and installed-package smoke test passed.
 - This prototype is not safe or certified for real emergency dispatch. Live roads/traffic, unit telemetry, dispatch rules, human authorization, authentication, audit trails, privacy/security review, failover, and field validation remain outside scope.

@@ -113,7 +113,7 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
-The GitHub Actions workflow runs Python tests on Python 3.10–3.13, Ruff linting, and a C++17 CMake/CTest build on pushes and pull requests to `main`.
+GitHub Actions checks Python 3.10–3.13 for Ruff linting, compilation, unit/CLI tests, and an installed-package CLI smoke test. It also builds/tests the C++17 target and builds/runs the Docker image smoke test on pushes and pull requests to `main`.
 
 ## Configuration
 
@@ -142,7 +142,7 @@ python -m eden demo
 - `eden/data/demo_scenario.json`: packaged demonstration data.
 - `main.cpp`: independent C++17 reference example and self-test entry point.
 - `tests/`: Python unit and CLI integration tests.
-- `.github/workflows/ci.yml`: Python lint/test matrix and C++ build/test job.
+- `.github/workflows/ci.yml`: Python lint/test/package matrix, C++ build/test job, and Docker image smoke test.
 
 ## Container build and run
 
