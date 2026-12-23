@@ -27,7 +27,8 @@ def haversine_km(
         try:
             numeric_value = float(value)
         except (OverflowError, ValueError) as exc:
-            raise ValueError(f"{field_name} must be finite and between {lower} and {upper}") from exc
+            message = f"{field_name} must be finite and between {lower} and {upper}"
+            raise ValueError(message) from exc
         if not math.isfinite(numeric_value) or not lower <= numeric_value <= upper:
             raise ValueError(f"{field_name} must be finite and between {lower} and {upper}")
     lat_a = math.radians(float(latitude_a))
