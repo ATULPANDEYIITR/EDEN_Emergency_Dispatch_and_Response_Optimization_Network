@@ -52,7 +52,7 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
-  container:
+  docker-image:
     name: Container build and smoke test
     runs-on: ubuntu-latest
     steps:
