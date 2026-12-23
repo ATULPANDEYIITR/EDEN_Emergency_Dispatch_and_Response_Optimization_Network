@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import random
 import subprocess
 import sys
 import tempfile
@@ -8,7 +9,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from eden.dispatch import haversine_km, plan_dispatch
+from eden.dispatch import (
+    ETA_PRECISION_MICROSECONDS,
+    _minimum_cost_maximum_matching,
+    haversine_km,
+    plan_dispatch,
+)
 from eden.io import MAX_SCENARIO_BYTES, load_scenario, scenario_from_dict
 from eden.models import Incident, Priority, ResponseUnit, UnitStatus
 
@@ -123,6 +129,77 @@ class DispatchTests(unittest.TestCase):
         )
         self.assertEqual([item.incident_id for item in plan.assignments], ["OLDER"])
         self.assertEqual(plan.unassigned_incident_ids, ("NEWER",))
+
+    def test_equal_cost_matching_prefers_lexicographically_oldest_incidents(self) -> None:
+        candidates = [
+            [(0, 0.0, 1.0, 1.0), (1, 0.0, 1.0, 1.0)]
+            for _ in range(4)
+        ]
+        selected = _minimum_cost_maximum_matching(candidates, 2)
+        self.assertEqual(set(selected), {0, 1})
+
+    def test_matching_solver_matches_exhaustive_small_graphs(self) -> None:
+        rng = random.Random(20261223)
+        cases = ((1, 1), (2, 3), (3, 2), (3, 3), (4, 3))
+        for incident_count, unit_count in cases:
+            for _ in range(12):
+                candidates = []
+                costs: list[dict[int, int]] = []
+                for _incident_index in range(incident_count):
+                    row = []
+                    row_costs: dict[int, int] = {}
+                    for unit_index in range(unit_count):
+                        if rng.random() < 0.65:
+                            cost = rng.randint(1, 250)
+                            eta = cost / ETA_PRECISION_MICROSECONDS
+                            row.append((unit_index, 0.0, eta, eta))
+                            row_costs[unit_index] = cost
+                    candidates.append(row)
+                    costs.append(row_costs)
+
+                best_cardinality = -1
+                best_cost: int | None = None
+
+                def enumerate_matchings(
+                    incident_index: int, used_units: set[int], total_cost: int, count: int
+                ) -> None:
+                    nonlocal best_cardinality, best_cost
+                    if incident_index == incident_count:
+                        if count > best_cardinality or (
+                            count == best_cardinality
+                            and (best_cost is None or total_cost < best_cost)
+                        ):
+                            best_cardinality = count
+                            best_cost = total_cost
+                        return
+
+                    enumerate_matchings(incident_index + 1, used_units, total_cost, count)
+                    for unit_index, cost in costs[incident_index].items():
+                        if unit_index in used_units:
+                            continue
+                        used_units.add(unit_index)
+                        enumerate_matchings(
+                            incident_index + 1,
+                            used_units,
+                            total_cost + cost,
+                            count + 1,
+                        )
+                        used_units.remove(unit_index)
+
+                enumerate_matchings(0, set(), 0, 0)
+                selected = _minimum_cost_maximum_matching(candidates, unit_count)
+                selected_cost = sum(
+                    round(details[3] * ETA_PRECISION_MICROSECONDS)
+                    for details in selected.values()
+                )
+                self.assertEqual(
+                    (len(selected), selected_cost),
+                    (best_cardinality, best_cost),
+                    msg=(
+                        f"Mismatch for graph with {incident_count} incidents and "
+                        f"{unit_count} units: {candidates}"
+                    ),
+                )
 
     def test_rejects_non_finite_estimated_eta(self) -> None:
         incident = Incident("INC-1", 0, 0, Priority.P1, ["medical"])
