@@ -1,0 +1,78 @@
+{
+  "incidents": [
+    {
+      "incident_id": "INC-1001",
+      "latitude": 26.8467,
+      "longitude": 80.9462,
+      "priority": "P1",
+      "required_capabilities": ["ambulance", "advanced_life_support"],
+      "created_at": "2026-12-23T07:10:00+05:30",
+      "description": "Critical medical response"
+    },
+    {
+      "incident_id": "INC-1002",
+      "latitude": 26.8500,
+      "longitude": 80.9400,
+      "priority": "P1",
+      "required_capabilities": ["fire"],
+      "created_at": "2026-12-23T07:12:00+05:30",
+      "description": "Reported structural fire"
+    },
+    {
+      "incident_id": "INC-1003",
+      "latitude": 26.8380,
+      "longitude": 80.9550,
+      "priority": "P2",
+      "required_capabilities": ["rescue", "medical"],
+      "created_at": "2026-12-23T07:14:00+05:30",
+      "description": "Rescue assistance"
+    },
+    {
+      "incident_id": "INC-1004",
+      "latitude": 26.8300,
+      "longitude": 80.9600,
+      "priority": "P3",
+      "required_capabilities": ["hazmat"],
+      "created_at": "2026-12-23T07:15:00+05:30",
+      "description": "Hazardous material assessment"
+    }
+  ],
+  "units": [
+    {
+      "unit_id": "AMB-01",
+      "latitude": 26.8480,
+      "longitude": 80.9450,
+      "capabilities": ["ambulance", "advanced_life_support"],
+      "speed_kph": 42,
+      "prep_time_minutes": 2,
+      "status": "available"
+    },
+    {
+      "unit_id": "FIRE-02",
+      "latitude": 26.8520,
+      "longitude": 80.9380,
+      "capabilities": ["fire", "rescue"],
+      "speed_kph": 35,
+      "prep_time_minutes": 3,
+      "status": "available"
+    },
+    {
+      "unit_id": "RESCUE-03",
+      "latitude": 26.8400,
+      "longitude": 80.9520,
+      "capabilities": ["rescue", "medical"],
+      "speed_kph": 38,
+      "prep_time_minutes": 1,
+      "status": "available"
+    },
+    {
+      "unit_id": "AMB-04",
+      "latitude": 26.8600,
+      "longitude": 80.9500,
+      "capabilities": ["ambulance"],
+      "speed_kph": 40,
+      "prep_time_minutes": 2,
+      "status": "busy"
+    }
+  ]
+}

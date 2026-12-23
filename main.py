@@ -1,10 +1,7 @@
-"""
-EDEN_Emergency_Dispatch_and_Response_Optimization_Network
-"""
+"""Compatibility entry point for running EDEN without installing the package."""
 
-def main():
-    print("Project initialized successfully.")
+from eden.cli import main
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
