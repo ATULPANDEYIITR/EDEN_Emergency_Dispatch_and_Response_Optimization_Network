@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Iterable
 
 from .models import Incident, ResponseUnit, UnitStatus
 
@@ -73,7 +73,9 @@ class DispatchPlan:
         }
 
 
-def _validate_unique_ids(items: Iterable[Incident] | Iterable[ResponseUnit], field: str) -> None:
+def _validate_unique_ids(
+    items: Iterable[Incident] | Iterable[ResponseUnit], field: str
+) -> None:
     identifiers = [getattr(item, field) for item in items]
     if len(identifiers) != len(set(identifiers)):
         raise ValueError(f"duplicate {field} values are not allowed")

@@ -12,6 +12,8 @@ Updated: 2026-12-23
 - Added 20 Python unit/CLI tests, CTest coverage, GitHub Actions CI, Dependabot, Docker packaging, `.env.example`, `PLAN.md`, `CHANGELOG.md`, security guidance, and operational documentation.
 - Local verification passed: Python bytecode compilation; 20/20 Python tests; CMake configure/build; 1/1 CTest. Sample output assigned three incidents and left the unsupported hazmat request unassigned.
 - Built the Python wheel with the locally installed build backend and verified the installed CLI can load its bundled demo data.
+- First remote CI run found Ruff import-order and deprecated-import findings; those code issues were corrected. The C++ build/test job passed on that run.
+- Updated GitHub Actions references to v7 after Dependabot exposed the newer action releases and the hosted runner warned about Node 20 deprecation.
 
 ## Decisions
 
@@ -22,8 +24,8 @@ Updated: 2026-12-23
 
 ## Pending / limitations
 
-- Verify the GitHub Actions run for the pushed default-branch commits.
-- A fresh remote clone cannot be performed through the connected GitHub actions; local tests are run from a clean workspace containing the authored project files.
+- Verify the GitHub Actions run on the final pushed default-branch commit.
+- A fresh remote clone cannot be performed through the connected GitHub actions; CI performs a fresh GitHub-hosted checkout, while local tests run from the clean authored workspace.
 - Create a `backup-before-agent` tag and release tag if a Git interface with tag creation becomes available.
 - Docker could not be built locally because the Docker CLI is unavailable in this execution environment.
 - The standard isolated package-install attempt could not download its build backend because package-network access is disabled; a local-backend wheel build and installed-package smoke test passed.

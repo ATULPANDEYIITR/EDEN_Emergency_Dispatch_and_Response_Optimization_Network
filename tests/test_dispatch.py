@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 from eden.dispatch import haversine_km, plan_dispatch
 from eden.io import MAX_SCENARIO_BYTES, load_scenario, scenario_from_dict
