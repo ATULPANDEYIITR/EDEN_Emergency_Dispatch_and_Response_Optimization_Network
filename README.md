@@ -9,7 +9,7 @@ EDEN is a local, dependency-free reference implementation for planning emergency
 - P1–P4 incident prioritization, with oldest incident first within the same priority.
 - Eligibility filtering by unit availability and required capabilities.
 - Haversine great-circle distance and ETA including configurable unit preparation time.
-- Deterministic tie-breaking by unit identifier.
+- Deterministic tie-breaking: lexicographically older incident subsets, then stable unit ordering.
 - One assignment per available unit per planning run; unavailable and unqualified units are never selected.
 - Priority-tiered minimum-cost matching maximizes coverage within a tier before minimizing aggregate ETA, avoiding avoidable unassigned incidents.
 - Strict JSON loading: bounded byte reads, duplicate-key rejection, finite-number enforcement, UTF-8 validation, and unknown-field detection.
@@ -99,10 +99,10 @@ Unit fields: `unit_id`, `latitude`, `longitude`, `capabilities`; `speed_kph`, `p
 2. Process priority tiers in order: P1, P2, P3, then P4. Units assigned to a higher tier cannot be reused by a lower tier.
 3. Within each tier, construct eligible incident-to-unit pairs. A pair exists only when the unit is available and has every required capability.
 4. Solve a minimum-cost maximum matching for the tier. The solver first maximizes the number of incidents assigned, then minimizes combined ETA to the nearest microsecond.
-5. For equal-cost solutions, prefer older incidents, then use stable unit ordering for repeatable results.
+5. For equal-cost solutions, prefer the lexicographically oldest incident subset, then use stable unit ordering for repeatable results.
 6. Report incidents with no eligible unit as unassigned.
 
-The solver uses a successive-shortest-augmenting-path min-cost flow algorithm. It is optimal for the stated per-tier assignment objective, not a global multi-period vehicle-routing problem. Each planning run is limited to 500 incidents in any one priority tier and 50,000 eligible incident/unit pairs per tier to bound resource use. ETA remains a straight-line estimate and does not model road travel or dynamic events.
+The solver uses a successive-shortest-augmenting-path min-cost flow algorithm. See [ALGORITHM.md](ALGORITHM.md) for the objective hierarchy, tie-cost construction, complexity and tested guarantees. It is optimal for the stated per-tier assignment objective, not a global multi-period vehicle-routing problem. Each planning run is limited to 500 incidents in any one priority tier and 50,000 eligible incident/unit pairs per tier to bound resource use. ETA remains a straight-line estimate and does not model road travel or dynamic events.
 
 ## Tests and quality checks
 
@@ -113,7 +113,7 @@ python -m compileall -q eden main.py tests
 python -m unittest discover -s tests -v
 ```
 
-The Python test suite contains 37 unit and CLI integration tests, including matching coverage, aggregate ETA, deterministic ties, and workload guards.
+The Python test suite contains 39 unit and CLI integration tests, including matching coverage, aggregate ETA, lexicographic tie-breaking, workload guards, and exhaustive-reference checks against small graphs.
 
 Build and test the C++ reference executable:
 

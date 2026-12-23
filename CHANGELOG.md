@@ -2,6 +2,16 @@
 
 All notable project changes are recorded here.
 
+## [0.4.0] - 2026-12-23
+
+### Added
+- Lexicographic older-incident preference for equal-cost matching solutions.
+- Deterministic exhaustive-reference tests comparing solver cardinality and minimum ETA against feasible matchings on small generated graphs.
+- Algorithm documentation for objective ordering, tie costs, workload bounds and complexity.
+
+### Changed
+- Strengthened assignment tie costs so incident-age preference is not reduced to an aggregate rank sum.
+
 ## [0.3.0] - 2026-12-23
 
 ### Added

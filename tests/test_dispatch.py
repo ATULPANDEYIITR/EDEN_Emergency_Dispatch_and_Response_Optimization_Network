@@ -285,7 +285,7 @@ class ScenarioAndCliTests(unittest.TestCase):
             text=True,
         )
         self.assertEqual(completed.returncode, 0, completed.stderr)
-        self.assertEqual(completed.stdout.strip(), "eden 0.3.0")
+        self.assertEqual(completed.stdout.strip(), "eden 0.4.0")
 
     def test_cli_demo_outputs_assignments_and_unassigned(self) -> None:
         completed = subprocess.run(

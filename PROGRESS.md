@@ -4,34 +4,34 @@ Updated: 2026-12-23
 
 ## Completed
 
-- Verified GitHub admin and push access on `main`; preserved the original commit on `backup-before-agent`.
-- Implemented strict, bounded JSON scenario loading, validated immutable domain models, a Python CLI and version reporting.
-- Replaced the original greedy dispatch selection with priority-tiered minimum-cost maximum matching. Each priority tier maximises coverage first, then minimises combined ETA; deterministic ties favour older incidents and stable unit IDs.
-- Added assignment workload guards: 500 incidents and 50,000 eligible pairs per priority tier.
-- Kept non-finite ETA calculations from entering the solver; retained coordinate, status, capability, timestamp and speed validation.
-- Updated the C++ single-incident reference selector to validate coordinate, speed and preparation-time limits.
-- Expanded Python coverage to 37 tests, including cases where greedy allocation stranded a specialist incident, global ETA improvements, age tie-breaking, non-finite estimates and workload limits.
-- Independently compared the min-cost matching routine with exhaustive search over hundreds of small random cost matrices; cardinality and minimum-cost objectives matched.
-- Updated README, CHANGELOG, PLAN and package version to 0.3.0.
+- Preserved the original starter commit on `backup-before-agent`.
+- Built strict bounded scenario ingestion, validated immutable domain models and the Python planning CLI.
+- Implemented priority-tiered minimum-cost maximum matching with maximum coverage before aggregate ETA minimisation.
+- Strengthened equal-cost matching behavior: the selected incident subset now uses a lexicographic age preference rather than only an aggregate rank sum; stable unit ordering preserves reproducibility.
+- Added limits of 500 incidents and 50,000 eligible incident/unit pairs per priority tier.
+- Added brute-force reference tests. Deterministic small graphs are exhaustively enumerated and the production solver is checked for maximum cardinality and minimum total ETA.
+- Expanded the Python test suite to 39 unit and CLI tests.
+- Added algorithm documentation covering the objective hierarchy, tie costs, complexity and scope boundaries.
+- Retained numeric, JSON, coordinate, capability, availability and timestamp validation.
+- Updated package version, README, CHANGELOG and implementation plan to 0.4.0.
 
 ## Verification
 
-- The 0.2.0 revision's C++ workflow passed, but its Python matrix failed Ruff on one 101-character line in `eden/dispatch.py`. The line-length issue was corrected in commit `dc15655e0e389cd3b1fca33e22f840eb6d72a37f`.
-- The 0.3.0 code and 37-test suite are pushed; hosted CI for this optimizer refinement is pending.
-- The local shell cannot resolve GitHub, and Ruff is not installed locally. The matching algorithm was tested independently against exhaustive search; integrated project tests will run in GitHub Actions.
+- Version 0.3.0 was fully green on GitHub Actions: Python 3.10, 3.11, 3.12, 3.13, Ruff, bytecode compilation and C++17 CMake/CTest all passed in run 51230922935.
+- Version 0.4.0 code and tests are pushed to `main`; hosted CI verification is pending.
+- The exhaustive-reference regression test is part of the repository suite and will run in all four Python CI jobs.
+- Docker remains unbuilt locally because the Docker CLI is unavailable.
 
 ## Decisions
 
-- P1 is processed before P2, then P3 and P4. A unit assigned in a higher tier is not reused in a lower tier.
-- Within a priority tier, maximize coverage before minimizing total ETA, with ETA comparison rounded to microseconds and deterministic tie-breaking.
-- Each priority tier is limited to 500 incidents and 50,000 eligible pairs to bound solver resource use.
-- Python is the batch optimizer; C++ remains a compact single-incident reference selector.
+- P1 is processed before P2, then P3 and P4. A unit assigned to a higher tier is not reused in a lower tier.
+- Within each priority tier, the solver maximises coverage, then minimises total ETA rounded to microseconds. Equal-cost incident subsets prefer older incidents lexicographically.
+- Workload is bounded to 500 incidents and 50,000 eligible pairs in each priority tier.
+- Python is the batch optimiser; C++ remains a compact single-incident reference selector.
 - No database, web API, maps provider, paid service, production integration or credential was introduced.
 
 ## Pending / limitations
 
-- Verify the final optimizer commit on GitHub Actions across Python 3.10–3.13 and C++17.
-- Road-network routing, live traffic, dispatch policies, live unit telemetry, identity/access controls, audit, privacy review, failover and field validation remain out of scope.
-- Docker cannot be built in the local environment because the Docker CLI is unavailable.
-- Backup/release tags are not available through the connected GitHub action set.
-- EDEN is an advisory planning prototype, not a certified emergency dispatch system.
+- Verify 0.4.0 on GitHub Actions across Python 3.10–3.13 and C++17.
+- Road-network routing, live traffic, live unit telemetry, local dispatch rules, identity/access controls, audit, privacy review, resilience and field validation remain out of scope.
+- EDEN remains an advisory planning prototype, not a certified emergency dispatch system.

@@ -112,9 +112,10 @@ def _minimum_cost_maximum_matching(
         return {}
 
     max_matches = min(incident_count, unit_count)
+    age_base = 1 << incident_count
     incident_tie_scale = max_matches * max(1, unit_count) + 1
     max_secondary_cost = max_matches * (
-        (incident_count - 1) * incident_tie_scale + unit_count - 1
+        age_base * incident_tie_scale + max(0, unit_count - 1)
     )
     eta_cost_scale = max_secondary_cost + 1
 
@@ -145,7 +146,8 @@ def _minimum_cost_maximum_matching(
             if not math.isfinite(eta_microseconds_value):
                 raise ValueError("estimated response time exceeds the supported numeric range")
             eta_microseconds = int(round(eta_microseconds_value))
-            tie_cost = incident_index * incident_tie_scale + unit_index
+            age_penalty = age_base - (1 << (incident_count - incident_index - 1))
+            tie_cost = age_penalty * incident_tie_scale + unit_index
             edge_cost = eta_microseconds * eta_cost_scale + tie_cost
             edge = add_edge(
                 incident_offset + incident_index,
@@ -209,7 +211,8 @@ def plan_dispatch(
 
     P1 incidents are matched before P2, then P3 and P4. Within each priority tier,
     the solver first maximises the number of incidents assigned, then minimises
-    aggregate ETA. Equal-cost choices prefer earlier incidents and stable unit IDs.
+    aggregate ETA. Equal-cost choices prefer the lexicographically oldest incident
+    subset, then stable unit ordering for repeatable assignments.
     This is an assignment optimiser, not a road-network vehicle-routing solver.
     """
     incident_list = list(incidents)
