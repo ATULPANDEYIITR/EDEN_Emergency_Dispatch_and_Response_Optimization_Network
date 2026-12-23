@@ -161,10 +161,15 @@ class DispatchTests(unittest.TestCase):
                 best_cost: int | None = None
 
                 def enumerate_matchings(
-                    incident_index: int, used_units: set[int], total_cost: int, count: int
+                    incident_index: int,
+                    used_units: set[int],
+                    total_cost: int,
+                    count: int,
+                    tier_size: int = incident_count,
+                    candidate_costs: list[dict[int, int]] = costs,
                 ) -> None:
                     nonlocal best_cardinality, best_cost
-                    if incident_index == incident_count:
+                    if incident_index == tier_size:
                         if count > best_cardinality or (
                             count == best_cardinality
                             and (best_cost is None or total_cost < best_cost)
@@ -174,7 +179,7 @@ class DispatchTests(unittest.TestCase):
                         return
 
                     enumerate_matchings(incident_index + 1, used_units, total_cost, count)
-                    for unit_index, cost in costs[incident_index].items():
+                    for unit_index, cost in candidate_costs[incident_index].items():
                         if unit_index in used_units:
                             continue
                         used_units.add(unit_index)
