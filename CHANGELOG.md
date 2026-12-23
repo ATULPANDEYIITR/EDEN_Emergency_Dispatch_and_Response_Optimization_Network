@@ -2,6 +2,21 @@
 
 All notable project changes are recorded here.
 
+## [0.2.0] - 2026-12-23
+
+### Added
+- Bounded scenario reads that do not rely on a pre-read file-size check.
+- Strict JSON decoding that rejects duplicate object keys, non-standard numeric constants, invalid UTF-8, and excessive nesting.
+- Explicit allowed-field validation with incident/unit record indices in validation errors.
+- Safe handling for integers too large to convert to finite floating-point values.
+- CLI `--version` reporting.
+- Additional regression tests for malformed and ambiguous inputs, time-zone ordering, and identifier uniqueness.
+- C++ reference validation for incident/unit coordinates and unit speed/preparation limits.
+
+### Changed
+- Increased Python unit and CLI integration coverage from 20 to 31 tests.
+- Aligned C++ preparation-time validation with the Python domain model.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added
@@ -10,7 +25,7 @@ All notable project changes are recorded here.
 - Haversine distance and ETA calculation with deterministic unit selection.
 - JSON scenario loading, CLI commands, and a packaged demonstration scenario.
 - C++17 reference dispatch executable with self-tests.
-- Python unit/CLI tests, CMake/CTest coverage, GitHub Actions CI, and Dependabot configuration.
+- Python unit/CLI tests, CTest coverage, GitHub Actions CI, and Dependabot configuration.
 - Dockerfile, security guidance, and project operations documentation.
 
 ### Changed

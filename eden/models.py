@@ -31,7 +31,10 @@ class UnitStatus(str, Enum):
 def _finite_number(value: Any, field_name: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"{field_name} must be a number")
-    number = float(value)
+    try:
+        number = float(value)
+    except (OverflowError, ValueError) as exc:
+        raise ValueError(f"{field_name} must be finite") from exc
     if not math.isfinite(number):
         raise ValueError(f"{field_name} must be finite")
     return number

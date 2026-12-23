@@ -24,12 +24,16 @@ def haversine_km(
     ):
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             raise ValueError(f"{field_name} must be a number")
-        if not math.isfinite(value) or not lower <= value <= upper:
+        try:
+            numeric_value = float(value)
+        except (OverflowError, ValueError) as exc:
+            raise ValueError(f"{field_name} must be finite and between {lower} and {upper}") from exc
+        if not math.isfinite(numeric_value) or not lower <= numeric_value <= upper:
             raise ValueError(f"{field_name} must be finite and between {lower} and {upper}")
-    lat_a = math.radians(latitude_a)
-    lat_b = math.radians(latitude_b)
+    lat_a = math.radians(float(latitude_a))
+    lat_b = math.radians(float(latitude_b))
     delta_lat = lat_b - lat_a
-    delta_lon = math.radians(longitude_b - longitude_a)
+    delta_lon = math.radians(float(longitude_b) - float(longitude_a))
     hav = (
         math.sin(delta_lat / 2) ** 2
         + math.cos(lat_a) * math.cos(lat_b) * math.sin(delta_lon / 2) ** 2

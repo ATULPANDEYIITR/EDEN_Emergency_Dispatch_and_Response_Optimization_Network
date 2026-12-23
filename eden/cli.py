@@ -9,6 +9,7 @@ import os
 import sys
 from pathlib import Path
 
+from . import __version__
 from .dispatch import plan_dispatch
 from .io import load_scenario
 
@@ -20,6 +21,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="eden",
         description="Plan emergency response unit assignments from a JSON scenario.",
     )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     subparsers = parser.add_subparsers(dest="command")
     subparsers.add_parser("demo", help="run the bundled demonstration scenario")
     plan_parser = subparsers.add_parser("plan", help="plan assignments from a JSON file")
@@ -36,10 +38,7 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = build_parser()
     args = parser.parse_args(argv)
-    if args.command == "plan":
-        scenario_path = args.input
-    else:
-        scenario_path = DEFAULT_SCENARIO
+    scenario_path = args.input if args.command == "plan" else DEFAULT_SCENARIO
 
     try:
         incidents, units = load_scenario(scenario_path)

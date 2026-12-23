@@ -4,29 +4,29 @@ Updated: 2026-12-23
 
 ## Completed
 
-- Verified the linked GitHub account has admin and push permissions on `main`.
-- Confirmed the repository initially contained only a placeholder Python script, a placeholder C++ executable, a minimal CMake file, a one-line README, and ignore rules.
-- Preserved the original commit `d3f84884cca76c0ce37f55451cb8e70a3c42a180` on branch `backup-before-agent`.
-- Implemented validated Python incident/unit models, a priority-aware capability-constrained dispatch planner, Haversine distance and ETA calculation, bounded JSON scenario loading, and CLI commands.
-- Replaced the C++ placeholder with a C++17 reference selection example and executable self-test.
-- Added 20 Python unit/CLI tests, CTest coverage, GitHub Actions CI, Dependabot, Docker packaging, `.env.example`, `PLAN.md`, `CHANGELOG.md`, security guidance, and operational documentation.
-- Local verification passed: Python bytecode compilation; 20/20 Python tests; CMake configure/build; 1/1 CTest. Sample output assigned three incidents and left the unsupported hazmat request unassigned.
-- Built the Python wheel with the locally installed build backend, installed it into an isolated target directory, and verified the installed CLI can load its bundled demo data.
-- Verified final CI run `51228031209` on commit `0262a8587a4be636c3a31643236ebbddaf0c8366`: all five jobs passed (Python 3.10, 3.11, 3.12, 3.13, and C++17 build/tests).
-- Updated CI actions to v7 after the hosted runner warned about Node 20 deprecation and Dependabot supplied v7 updates.
+- Verified GitHub admin and push access on `main`; preserved the original commit on `backup-before-agent`.
+- Implemented a priority-aware, capability-constrained dispatch planner, Haversine ETA estimation, bounded scenario loading, and a Python CLI.
+- Hardened scenario ingestion: read at most 1 MB plus one sentinel byte, reject duplicate object keys, reject non-standard numeric constants, validate UTF-8, reject unknown schema fields, and include record indices in input errors.
+- Hardened numeric handling for values too large to convert to finite floating-point numbers, including direct distance-function input.
+- Added `eden --version` / `python -m eden --version` output and updated package version to 0.2.0.
+- Aligned C++ reference validation with Python coordinate, speed, and preparation-time limits; added invalid preparation-time self-test.
+- Expanded the Python suite to 31 tests covering strict JSON, schema mistakes, finite-number edge cases, time-zone ordering, IDs, dispatch rules, and CLI behavior.
+- Local verification passed: 31/31 Python tests, bytecode compilation, CLI version and demonstration smoke checks, C++17 warning-as-error build, and 1/1 CTest.
+- Updated README, CHANGELOG, PLAN, and PROGRESS documentation.
 
 ## Decisions
 
-- Python standard library only at runtime; no database, network service, maps provider, API credentials, or paid dependency was introduced.
-- P1 is most urgent; equal-priority incidents sort by creation time and ID. Eligible units are ranked by estimated travel plus preparation time, with deterministic ID tie-breaks.
-- `backup-before-agent` is a branch because the connected GitHub actions expose no tag-creation method. It is not represented as a tag.
-- A CLI/container deployment is prepared; no hosted service is configured, so there is no live URL.
-- An attempted CI extension for automated package installation and Docker build/run exited before scheduling any jobs. That unverified extension was removed, restoring the verified Python/C++ workflow. The Python package installation path was verified locally; Docker was not.
+- Python remains the primary application; C++ remains a compact reference implementation.
+- The dispatcher remains a deterministic greedy advisory heuristic, not a globally optimal vehicle-routing solver.
+- Scenario JSON is now a strict input contract: unknown fields and duplicate keys fail rather than being ignored.
+- No network service, database, third-party runtime dependency, paid service, production integration, or credential was introduced.
+- `backup-before-agent` remains a branch, not a tag, because tag creation is not exposed by the connected GitHub action set.
 
 ## Pending / limitations
 
-- A manual fresh clone and complete README-only verification were not performed through this connector. GitHub-hosted Actions did perform a clean checkout and passed the Python/C++ checks.
-- Create backup and release tags if a Git interface with tag creation becomes available.
-- Docker could not be built locally because the Docker CLI is unavailable in this execution environment.
-- The standard isolated `pip install .` attempt could not download its build backend because package-network access is disabled; a local-backend wheel build and installed-package smoke test passed.
-- This prototype is not safe or certified for real emergency dispatch. Live roads/traffic, unit telemetry, dispatch rules, human authorization, authentication, audit trails, privacy/security review, failover, and field validation remain outside scope.
+- Verify this 0.2.0 refinement on GitHub Actions, including Ruff across Python 3.10–3.13 and the C++17 job.
+- Ruff is not installed in the local execution environment; the required lint check is enforced by GitHub Actions.
+- A fresh git clone could not be performed because direct GitHub network resolution is unavailable in the local shell. Source files were read from GitHub and exercised in a local validation workspace; GitHub Actions performs clean checkout verification.
+- Docker remains unbuilt locally because the Docker CLI is unavailable.
+- Backup/release tags remain unavailable through the connected GitHub action set.
+- This is not certified for real emergency dispatch. Road routing, live traffic/telemetry, dispatch policies, human authorization, identity/access controls, audit, privacy review, failover, and field safety validation remain out of scope.

@@ -32,6 +32,10 @@ class ModelValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "finite"):
             ResponseUnit("U-1", 0, 0, ["medical"], speed_kph=float("nan"))
 
+    def test_rejects_integer_too_large_for_finite_float(self) -> None:
+        with self.assertRaisesRegex(ValueError, "finite"):
+            Incident("I-1", 10**1000, 0, Priority.P1, [])
+
     def test_rejects_naive_timestamp(self) -> None:
         with self.assertRaisesRegex(ValueError, "UTC offset"):
             Incident("I-1", 0, 0, Priority.P1, [], "2026-12-23T07:00:00")
@@ -54,6 +58,10 @@ class DispatchTests(unittest.TestCase):
         distance = haversine_km(0, 0, 0, 1)
         self.assertAlmostEqual(distance, 111.195, places=2)
 
+    def test_haversine_rejects_integer_outside_float_range(self) -> None:
+        with self.assertRaisesRegex(ValueError, "latitude_a must be finite"):
+            haversine_km(10**1000, 0, 0, 0)
+
     def test_selects_lowest_total_eta_not_only_distance(self) -> None:
         incident = Incident("I-1", 0, 0, Priority.P1, ["medical"])
         units = [
@@ -67,6 +75,7 @@ class DispatchTests(unittest.TestCase):
         incident = Incident("I-1", 0, 0, Priority.P1, ["medical", "als"])
         units = [
             ResponseUnit("BUSY", 0, 0, ["medical", "als"], status=UnitStatus.BUSY),
+            ResponseUnit("OFFLINE", 0, 0, ["medical", "als"], status=UnitStatus.OFFLINE),
             ResponseUnit("BASIC", 0, 0, ["medical"]),
         ]
         plan = plan_dispatch([incident], units)
@@ -79,6 +88,13 @@ class DispatchTests(unittest.TestCase):
         plan = plan_dispatch([routine, critical], [unit])
         self.assertEqual([item.incident_id for item in plan.assignments], ["P1"])
         self.assertEqual(plan.unassigned_incident_ids, ("P4",))
+
+    def test_timezone_offsets_are_compared_as_instants(self) -> None:
+        earlier = Incident("EARLIER", 0, 0, Priority.P1, ["medical"], "2026-12-23T08:00:00+01:00")
+        later = Incident("LATER", 0, 0, Priority.P1, ["medical"], "2026-12-23T07:30:00+00:00")
+        plan = plan_dispatch([later, earlier], [ResponseUnit("U-1", 0, 0, ["medical"])])
+        self.assertEqual(plan.assignments[0].incident_id, "EARLIER")
+        self.assertEqual(plan.unassigned_incident_ids, ("LATER",))
 
     def test_each_unit_is_assigned_at_most_once(self) -> None:
         incidents = [
@@ -98,13 +114,18 @@ class DispatchTests(unittest.TestCase):
         ]
         self.assertEqual(plan_dispatch([incident], units).assignments[0].unit_id, "UNIT-A")
 
-    def test_duplicate_ids_are_rejected(self) -> None:
+    def test_duplicate_incident_ids_are_rejected(self) -> None:
         incidents = [
             Incident("DUP", 0, 0, Priority.P1, []),
             Incident("DUP", 1, 1, Priority.P2, []),
         ]
         with self.assertRaisesRegex(ValueError, "duplicate incident_id"):
             plan_dispatch(incidents, [])
+
+    def test_duplicate_unit_ids_are_rejected(self) -> None:
+        units = [ResponseUnit("DUP", 0, 0, []), ResponseUnit("DUP", 1, 1, [])]
+        with self.assertRaisesRegex(ValueError, "duplicate unit_id"):
+            plan_dispatch([], units)
 
     def test_empty_inputs_produce_empty_plan(self) -> None:
         self.assertEqual(
@@ -122,13 +143,81 @@ class ScenarioAndCliTests(unittest.TestCase):
     def test_scenario_rejects_file_larger_than_limit(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             scenario = Path(directory) / "large.json"
-            scenario.write_text(" " * (MAX_SCENARIO_BYTES + 1), encoding="utf-8")
+            scenario.write_bytes(b" " * (MAX_SCENARIO_BYTES + 1))
             with self.assertRaisesRegex(ValueError, "exceeds"):
                 load_scenario(scenario)
 
     def test_scenario_rejects_missing_collections(self) -> None:
         with self.assertRaisesRegex(ValueError, "incidents"):
             scenario_from_dict({"units": []})
+
+    def test_scenario_rejects_unknown_root_fields(self) -> None:
+        with self.assertRaisesRegex(ValueError, "unknown field.*incident"):
+            scenario_from_dict({"incidents": [], "units": [], "incident": []})
+
+    def test_scenario_rejects_unknown_incident_fields_with_index(self) -> None:
+        payload = {
+            "incidents": [
+                {
+                    "incident_id": "I-1",
+                    "latitude": 0,
+                    "longitude": 0,
+                    "priority": "P1",
+                    "required_capabilities": [],
+                    "requred_capabilities": [],
+                }
+            ],
+            "units": [],
+        }
+        with self.assertRaisesRegex(ValueError, r"incidents\[0\].*requred_capabilities"):
+            scenario_from_dict(payload)
+
+    def test_scenario_rejects_duplicate_json_keys(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            scenario = Path(directory) / "duplicate.json"
+            scenario.write_text('{"incidents": [], "incidents": [], "units": []}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate JSON object key"):
+                load_scenario(scenario)
+
+    def test_scenario_rejects_non_standard_nan(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            scenario = Path(directory) / "nan.json"
+            scenario.write_text(
+                '{"incidents": [{"incident_id": "I-1", "latitude": NaN}], "units": []}',
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "non-standard numeric constant"):
+                load_scenario(scenario)
+
+    def test_scenario_rejects_exponential_overflow(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            scenario = Path(directory) / "overflow.json"
+            scenario.write_text(
+                '{"incidents": [{"incident_id": "I-1", "latitude": 1e999, '
+                '"longitude": 0, "priority": "P1", "required_capabilities": []}], '
+                '"units": []}',
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "latitude must be finite"):
+                load_scenario(scenario)
+
+    def test_scenario_rejects_invalid_utf8(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            scenario = Path(directory) / "invalid-utf8.json"
+            scenario.write_bytes(b"{\xff}")
+            with self.assertRaisesRegex(ValueError, "not valid UTF-8"):
+                load_scenario(scenario)
+
+    def test_cli_reports_package_version(self) -> None:
+        completed = subprocess.run(
+            [sys.executable, "-m", "eden", "--version"],
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertEqual(completed.stdout.strip(), "eden 0.2.0")
 
     def test_cli_demo_outputs_assignments_and_unassigned(self) -> None:
         completed = subprocess.run(

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "eden-emergency-dispatch"
-version = "0.1.0"
+version = "0.2.0"
 description = "A validated emergency-response dispatch planning reference implementation"
 readme = "README.md"
 requires-python = ">=3.10"

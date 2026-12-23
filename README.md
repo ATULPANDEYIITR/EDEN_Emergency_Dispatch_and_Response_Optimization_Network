@@ -11,9 +11,12 @@ EDEN is a local, dependency-free reference implementation for planning emergency
 - Haversine great-circle distance and ETA including configurable unit preparation time.
 - Deterministic tie-breaking by unit identifier.
 - One assignment per available unit per planning run; unavailable and unqualified units are never selected.
-- JSON scenario input, validation, structured JSON output, and explicit unassigned-incident reporting.
+- Strict JSON loading: bounded byte reads, duplicate-key rejection, finite-number enforcement, UTF-8 validation, and unknown-field detection.
+- Record-indexed validation errors to help identify invalid incidents and units.
+- JSON scenario input, structured JSON output, and explicit unassigned-incident reporting.
 - Python 3.10+ implementation with no runtime third-party dependencies.
 - C++17 reference implementation built and tested with CMake/CTest.
+- CLI version reporting with `python -m eden --version`.
 
 ## Requirements
 
@@ -41,6 +44,12 @@ Plan from a custom scenario:
 python -m eden plan --input path/to/scenario.json
 ```
 
+Show the installed package version:
+
+```bash
+python -m eden --version
+```
+
 Install the CLI locally:
 
 ```bash
@@ -50,7 +59,7 @@ eden demo
 
 ## Scenario format
 
-The JSON document contains `incidents` and `units` arrays. Coordinates are decimal latitude/longitude. Timestamps must be ISO-8601 and include a UTC offset. Capability names are case-insensitive and normalized to lowercase.
+The JSON document contains exactly two top-level keys: `incidents` and `units`. Unknown fields are rejected so misspellings do not silently change a dispatch plan. Coordinates are decimal latitude/longitude. Timestamps must be ISO-8601 and include a UTC offset. Capability names are case-insensitive and normalized to lowercase. Duplicate JSON object keys and non-standard `NaN`/`Infinity` constants are rejected.
 
 ```json
 {
@@ -103,7 +112,7 @@ python -m compileall -q eden main.py tests
 python -m unittest discover -s tests -v
 ```
 
-The Python test suite contains 20 unit and CLI integration tests.
+The Python test suite contains 31 unit and CLI integration tests.
 
 Build and test the C++ reference executable:
 
@@ -137,8 +146,8 @@ python -m eden demo
 
 - `eden/models.py`: immutable, validated incident and response-unit domain models.
 - `eden/dispatch.py`: distance/ETA calculations, eligibility filtering, and deterministic allocation.
-- `eden/io.py`: bounded JSON scenario loading and schema validation.
-- `eden/cli.py`: command-line parsing, logging configuration, and JSON output.
+- `eden/io.py`: bounded JSON reads, strict JSON decoding, schema validation, and record-indexed error reporting.
+- `eden/cli.py`: command-line parsing, package version, logging configuration, and JSON output.
 - `eden/data/demo_scenario.json`: packaged demonstration data.
 - `main.cpp`: independent C++17 reference example and self-test entry point.
 - `tests/`: Python unit and CLI integration tests.
@@ -164,7 +173,9 @@ The image runs as an unprivileged user. It is a CLI container, not a hosted serv
 ## Troubleshooting
 
 - **`No module named eden`:** run commands from the repository root or install the project with `python -m pip install .`.
-- **Scenario validation error:** check required fields, coordinate ranges, unique identifiers, capabilities, allowed status values, and timezone-aware timestamps.
+- **Unknown field error:** compare the JSON key with the documented incident and unit schemas. Unknown keys are rejected intentionally.
+- **Duplicate JSON key or non-finite number:** remove duplicate object keys and use finite JSON numbers; `NaN` and `Infinity` are not valid scenario values.
+- **Scenario validation error:** inspect the record index reported in the error, then check required fields, coordinate ranges, unique identifiers, capabilities, allowed status values, and timezone-aware timestamps.
 - **Incident appears in `unassigned_incident_ids`:** no available unit had every required capability. Review the scenario data; EDEN does not relax eligibility rules.
 - **CMake cannot find a compiler:** install a C++17-compatible compiler and CMake 3.20+; the Python application does not require C++.
 - **Invalid log level:** set `EDEN_LOG_LEVEL` to one of the five documented values.

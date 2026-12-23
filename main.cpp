@@ -57,11 +57,27 @@ double haversine_km(double lat_a, double lon_a, double lat_b, double lon_b) {
 }
 
 std::optional<Assignment> select_unit(const Incident& incident, const std::vector<Unit>& units) {
+    if (incident.id.empty()) {
+        throw std::invalid_argument("incident id must not be empty");
+    }
+    validate_coordinate(incident.latitude, -90.0, 90.0, "incident latitude");
+    validate_coordinate(incident.longitude, -180.0, 180.0, "incident longitude");
+
     std::optional<Assignment> best;
     for (const auto& unit : units) {
-        if (!unit.available || unit.id.empty() || !std::isfinite(unit.speed_kph)
-            || unit.speed_kph <= 0.0 || unit.speed_kph > 300.0
-            || !std::isfinite(unit.prep_minutes) || unit.prep_minutes < 0.0) {
+        if (unit.id.empty()) {
+            throw std::invalid_argument("unit id must not be empty");
+        }
+        validate_coordinate(unit.latitude, -90.0, 90.0, "unit latitude");
+        validate_coordinate(unit.longitude, -180.0, 180.0, "unit longitude");
+        if (!std::isfinite(unit.speed_kph) || unit.speed_kph <= 0.0 || unit.speed_kph > 300.0) {
+            throw std::invalid_argument("unit speed must be greater than 0 and no more than 300 km/h");
+        }
+        if (!std::isfinite(unit.prep_minutes) || unit.prep_minutes < 0.0
+            || unit.prep_minutes > 1440.0) {
+            throw std::invalid_argument("unit preparation time must be between 0 and 1440 minutes");
+        }
+        if (!unit.available) {
             continue;
         }
         const bool capable = std::all_of(
@@ -102,14 +118,26 @@ void run_self_tests() {
     if (!selected || selected->unit_id != "NEAR") {
         throw std::runtime_error("capability and availability self-test failed");
     }
-    bool rejected = false;
+    bool rejected_coordinate = false;
     try {
         (void)haversine_km(91.0, 0.0, 0.0, 0.0);
     } catch (const std::invalid_argument&) {
-        rejected = true;
+        rejected_coordinate = true;
     }
-    if (!rejected) {
+    if (!rejected_coordinate) {
         throw std::runtime_error("coordinate validation self-test failed");
+    }
+    bool rejected_preparation_time = false;
+    try {
+        const std::vector<Unit> invalid_units{
+            {"BAD-PREP", 26.8467, 80.9462, 40.0, 1441.0, true, {"ambulance", "als"}},
+        };
+        (void)select_unit(incident, invalid_units);
+    } catch (const std::invalid_argument&) {
+        rejected_preparation_time = true;
+    }
+    if (!rejected_preparation_time) {
+        throw std::runtime_error("preparation-time validation self-test failed");
     }
 }
 
