@@ -2,6 +2,18 @@
 
 All notable project changes are recorded here.
 
+## [0.3.0] - 2026-12-23
+
+### Added
+- Priority-tiered minimum-cost maximum matching for batch incident assignment.
+- Maximum coverage before aggregate ETA minimization within each priority tier.
+- Deterministic age/unit tie-breaking and resource limits for assignment graph size.
+- Regression coverage for greedy-stranding cases, global ETA, tie-breaking, non-finite ETA, and workload guards.
+
+### Changed
+- Replaced sequential greedy unit selection with a successive-shortest-augmenting-path min-cost flow solver.
+- Clarified that the C++ target is a single-incident reference selector while Python provides the batch optimizer.
+
 ## [0.2.0] - 2026-12-23
 
 ### Added

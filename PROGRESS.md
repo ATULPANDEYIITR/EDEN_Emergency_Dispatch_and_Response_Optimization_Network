@@ -5,28 +5,33 @@ Updated: 2026-12-23
 ## Completed
 
 - Verified GitHub admin and push access on `main`; preserved the original commit on `backup-before-agent`.
-- Implemented a priority-aware, capability-constrained dispatch planner, Haversine ETA estimation, bounded scenario loading, and a Python CLI.
-- Hardened scenario ingestion: read at most 1 MB plus one sentinel byte, reject duplicate object keys, reject non-standard numeric constants, validate UTF-8, reject unknown schema fields, and include record indices in input errors.
-- Hardened numeric handling for values too large to convert to finite floating-point numbers, including direct distance-function input.
-- Added `eden --version` / `python -m eden --version` output and updated package version to 0.2.0.
-- Aligned C++ reference validation with Python coordinate, speed, and preparation-time limits; added invalid preparation-time self-test.
-- Expanded the Python suite to 31 tests covering strict JSON, schema mistakes, finite-number edge cases, time-zone ordering, IDs, dispatch rules, and CLI behavior.
-- Local verification passed: 31/31 Python tests, bytecode compilation, CLI version and demonstration smoke checks, C++17 warning-as-error build, and 1/1 CTest.
-- Updated README, CHANGELOG, PLAN, and PROGRESS documentation.
+- Implemented strict, bounded JSON scenario loading, validated immutable domain models, a Python CLI and version reporting.
+- Replaced the original greedy dispatch selection with priority-tiered minimum-cost maximum matching. Each priority tier maximises coverage first, then minimises combined ETA; deterministic ties favour older incidents and stable unit IDs.
+- Added assignment workload guards: 500 incidents and 50,000 eligible pairs per priority tier.
+- Kept non-finite ETA calculations from entering the solver; retained coordinate, status, capability, timestamp and speed validation.
+- Updated the C++ single-incident reference selector to validate coordinate, speed and preparation-time limits.
+- Expanded Python coverage to 37 tests, including cases where greedy allocation stranded a specialist incident, global ETA improvements, age tie-breaking, non-finite estimates and workload limits.
+- Independently compared the min-cost matching routine with exhaustive search over hundreds of small random cost matrices; cardinality and minimum-cost objectives matched.
+- Updated README, CHANGELOG, PLAN and package version to 0.3.0.
+
+## Verification
+
+- The 0.2.0 revision's C++ workflow passed, but its Python matrix failed Ruff on one 101-character line in `eden/dispatch.py`. The line-length issue was corrected in commit `dc15655e0e389cd3b1fca33e22f840eb6d72a37f`.
+- The 0.3.0 code and 37-test suite are pushed; hosted CI for this optimizer refinement is pending.
+- The local shell cannot resolve GitHub, and Ruff is not installed locally. The matching algorithm was tested independently against exhaustive search; integrated project tests will run in GitHub Actions.
 
 ## Decisions
 
-- Python remains the primary application; C++ remains a compact reference implementation.
-- The dispatcher remains a deterministic greedy advisory heuristic, not a globally optimal vehicle-routing solver.
-- Scenario JSON is now a strict input contract: unknown fields and duplicate keys fail rather than being ignored.
-- No network service, database, third-party runtime dependency, paid service, production integration, or credential was introduced.
-- `backup-before-agent` remains a branch, not a tag, because tag creation is not exposed by the connected GitHub action set.
+- P1 is processed before P2, then P3 and P4. A unit assigned in a higher tier is not reused in a lower tier.
+- Within a priority tier, maximize coverage before minimizing total ETA, with ETA comparison rounded to microseconds and deterministic tie-breaking.
+- Each priority tier is limited to 500 incidents and 50,000 eligible pairs to bound solver resource use.
+- Python is the batch optimizer; C++ remains a compact single-incident reference selector.
+- No database, web API, maps provider, paid service, production integration or credential was introduced.
 
 ## Pending / limitations
 
-- Verify this 0.2.0 refinement on GitHub Actions, including Ruff across Python 3.10–3.13 and the C++17 job.
-- Ruff is not installed in the local execution environment; the required lint check is enforced by GitHub Actions.
-- A fresh git clone could not be performed because direct GitHub network resolution is unavailable in the local shell. Source files were read from GitHub and exercised in a local validation workspace; GitHub Actions performs clean checkout verification.
-- Docker remains unbuilt locally because the Docker CLI is unavailable.
-- Backup/release tags remain unavailable through the connected GitHub action set.
-- This is not certified for real emergency dispatch. Road routing, live traffic/telemetry, dispatch policies, human authorization, identity/access controls, audit, privacy review, failover, and field safety validation remain out of scope.
+- Verify the final optimizer commit on GitHub Actions across Python 3.10–3.13 and C++17.
+- Road-network routing, live traffic, dispatch policies, live unit telemetry, identity/access controls, audit, privacy review, failover and field validation remain out of scope.
+- Docker cannot be built in the local environment because the Docker CLI is unavailable.
+- Backup/release tags are not available through the connected GitHub action set.
+- EDEN is an advisory planning prototype, not a certified emergency dispatch system.

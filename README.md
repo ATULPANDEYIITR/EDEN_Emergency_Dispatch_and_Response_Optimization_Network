@@ -11,6 +11,7 @@ EDEN is a local, dependency-free reference implementation for planning emergency
 - Haversine great-circle distance and ETA including configurable unit preparation time.
 - Deterministic tie-breaking by unit identifier.
 - One assignment per available unit per planning run; unavailable and unqualified units are never selected.
+- Priority-tiered minimum-cost matching maximizes coverage within a tier before minimizing aggregate ETA, avoiding avoidable unassigned incidents.
 - Strict JSON loading: bounded byte reads, duplicate-key rejection, finite-number enforcement, UTF-8 validation, and unknown-field detection.
 - Record-indexed validation errors to help identify invalid incidents and units.
 - JSON scenario input, structured JSON output, and explicit unassigned-incident reporting.
@@ -95,13 +96,13 @@ Unit fields: `unit_id`, `latitude`, `longitude`, `capabilities`; `speed_kph`, `p
 ## Dispatch rules
 
 1. Validate identifiers, coordinates, timestamps, capabilities, unit status, speed, and preparation time.
-2. Sort incidents by priority (P1 first), then timestamp, then incident identifier.
-3. For each incident, consider only available, not-yet-assigned units whose capabilities include every required capability.
-4. Calculate great-circle distance and estimated total minutes (`distance / speed × 60 + preparation time`).
-5. Select the lowest estimated total time; break exact ties by unit identifier.
+2. Process priority tiers in order: P1, P2, P3, then P4. Units assigned to a higher tier cannot be reused by a lower tier.
+3. Within each tier, construct eligible incident-to-unit pairs. A pair exists only when the unit is available and has every required capability.
+4. Solve a minimum-cost maximum matching for the tier. The solver first maximizes the number of incidents assigned, then minimizes combined ETA to the nearest microsecond.
+5. For equal-cost solutions, prefer older incidents, then use stable unit ordering for repeatable results.
 6. Report incidents with no eligible unit as unassigned.
 
-This is a deterministic greedy allocation heuristic. It is not a globally optimal multi-vehicle routing algorithm and does not model road travel or dynamic events.
+The solver uses a successive-shortest-augmenting-path min-cost flow algorithm. It is optimal for the stated per-tier assignment objective, not a global multi-period vehicle-routing problem. Each planning run is limited to 500 incidents in any one priority tier and 50,000 eligible incident/unit pairs per tier to bound resource use. ETA remains a straight-line estimate and does not model road travel or dynamic events.
 
 ## Tests and quality checks
 
@@ -112,7 +113,7 @@ python -m compileall -q eden main.py tests
 python -m unittest discover -s tests -v
 ```
 
-The Python test suite contains 31 unit and CLI integration tests.
+The Python test suite contains 37 unit and CLI integration tests, including matching coverage, aggregate ETA, deterministic ties, and workload guards.
 
 Build and test the C++ reference executable:
 
@@ -145,7 +146,7 @@ python -m eden demo
 ## Architecture
 
 - `eden/models.py`: immutable, validated incident and response-unit domain models.
-- `eden/dispatch.py`: distance/ETA calculations, eligibility filtering, and deterministic allocation.
+- `eden/dispatch.py`: distance/ETA calculations, eligibility filtering, and priority-tiered minimum-cost matching.
 - `eden/io.py`: bounded JSON reads, strict JSON decoding, schema validation, and record-indexed error reporting.
 - `eden/cli.py`: command-line parsing, package version, logging configuration, and JSON output.
 - `eden/data/demo_scenario.json`: packaged demonstration data.
@@ -168,7 +169,7 @@ Run a custom scenario by mounting its containing directory read-only:
 docker run --rm -v "${PWD}/scenarios:/scenarios:ro" eden-dispatch:local plan --input /scenarios/scenario.json
 ```
 
-The image runs as an unprivileged user. It is a CLI container, not a hosted service, so this repository does not claim a live URL or production deployment.
+The image runs as an unprivileged user. It is a CLI container, not a hosted service, so this repository does not claim a live URL or production deployment. The C++ target remains a compact single-incident selector reference; the Python CLI contains the full batch optimizer.
 
 ## Troubleshooting
 

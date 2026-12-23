@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from eden.dispatch import haversine_km, plan_dispatch
 from eden.io import MAX_SCENARIO_BYTES, load_scenario, scenario_from_dict
@@ -80,6 +81,73 @@ class DispatchTests(unittest.TestCase):
         ]
         plan = plan_dispatch([incident], units)
         self.assertEqual(plan.unassigned_incident_ids, ("I-1",))
+
+    def test_optimizer_maximizes_coverage_before_eta(self) -> None:
+        flexible = Incident(
+            "FLEX", 0, 0, Priority.P1, ["medical"], "2026-12-23T07:00:00+00:00"
+        )
+        specialist = Incident(
+            "ALS", 0, 0, Priority.P1, ["medical", "als"], "2026-12-23T07:01:00+00:00"
+        )
+        units = [
+            ResponseUnit("AMB-ALS", 0, 0, ["medical", "als"]),
+            ResponseUnit("AMB-BASIC", 0, 0, ["medical"]),
+        ]
+        plan = plan_dispatch([flexible, specialist], units)
+        self.assertEqual(
+            {item.incident_id: item.unit_id for item in plan.assignments},
+            {"FLEX": "AMB-BASIC", "ALS": "AMB-ALS"},
+        )
+        self.assertEqual(plan.unassigned_incident_ids, ())
+
+    def test_optimizer_minimizes_total_eta_across_the_priority_tier(self) -> None:
+        first = Incident("INC-A", -4, 1, Priority.P1, ["response"], "2026-12-23T07:00:00+00:00")
+        second = Incident("INC-B", 4, 1, Priority.P1, ["response"], "2026-12-23T07:01:00+00:00")
+        units = [
+            ResponseUnit("UNIT-A", -4, 5, ["response"], speed_kph=10),
+            ResponseUnit("UNIT-B", -2, -4, ["response"], speed_kph=50, prep_time_minutes=5),
+        ]
+        plan = plan_dispatch([first, second], units)
+        self.assertEqual(
+            {item.incident_id: item.unit_id for item in plan.assignments},
+            {"INC-A": "UNIT-A", "INC-B": "UNIT-B"},
+        )
+        self.assertEqual(len(plan.assignments), 2)
+
+    def test_equal_cost_tie_prefers_older_incident(self) -> None:
+        older = Incident("OLDER", 0, 0, Priority.P2, ["medical"], "2026-12-23T07:00:00+00:00")
+        newer = Incident("NEWER", 0, 0, Priority.P2, ["medical"], "2026-12-23T07:01:00+00:00")
+        plan = plan_dispatch(
+            [newer, older],
+            [ResponseUnit("UNIT-1", 0, 0, ["medical"])],
+        )
+        self.assertEqual([item.incident_id for item in plan.assignments], ["OLDER"])
+        self.assertEqual(plan.unassigned_incident_ids, ("NEWER",))
+
+    def test_rejects_non_finite_estimated_eta(self) -> None:
+        incident = Incident("INC-1", 0, 0, Priority.P1, ["medical"])
+        unit = ResponseUnit("UNIT-1", 0, 1, ["medical"], speed_kph=5e-324)
+        with self.assertRaisesRegex(ValueError, "response time is not finite"):
+            plan_dispatch([incident], [unit])
+
+    def test_candidate_edge_limit_fails_safely(self) -> None:
+        incident = Incident("INC-1", 0, 0, Priority.P1, ["medical"])
+        units = [
+            ResponseUnit("UNIT-1", 0, 0, ["medical"]),
+            ResponseUnit("UNIT-2", 0, 1, ["medical"]),
+        ]
+        with patch("eden.dispatch.MAX_MATCHING_EDGES", 1):
+            with self.assertRaisesRegex(ValueError, "eligible-pair limit"):
+                plan_dispatch([incident], units)
+
+    def test_priority_tier_size_limit_fails_safely(self) -> None:
+        incidents = [
+            Incident("INC-1", 0, 0, Priority.P1, []),
+            Incident("INC-2", 0, 0, Priority.P1, []),
+        ]
+        with patch("eden.dispatch.MAX_PRIORITY_TIER_INCIDENTS", 1):
+            with self.assertRaisesRegex(ValueError, "priority tier contains"):
+                plan_dispatch(incidents, [])
 
     def test_priority_precedes_lower_priority_incident(self) -> None:
         critical = Incident("P1", 0, 0, Priority.P1, ["medical"], "2026-12-23T08:00:00+00:00")
