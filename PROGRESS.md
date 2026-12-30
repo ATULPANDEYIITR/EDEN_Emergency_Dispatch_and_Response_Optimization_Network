@@ -12,10 +12,11 @@ Updated: 2026-12-30
 - Added brute-force reference tests. Deterministic small graphs are exhaustively enumerated and the production solver is checked for maximum cardinality and minimum total ETA.
 - Added static scenario preflight diagnostics, including per-incident eligible-unit counts, uncovered capabilities, availability totals, and clear reasons when no single available unit satisfies an incident.
 - Added the `eden validate --input` command and seven diagnostics/CLI integration tests.
-- Expanded the Python test suite to 46 unit and CLI tests.
+- Published a Draft 2020-12 JSON Schema for scenario editors and generators, with five contract tests for field synchronization, required fields, enumerations, numeric ranges, capabilities, and timestamp formatting.
+- Expanded the Python test suite to 51 unit and CLI tests.
 - Added algorithm documentation covering the objective hierarchy, tie costs, complexity and scope boundaries.
 - Retained numeric, JSON, coordinate, capability, availability and timestamp validation.
-- Updated package version, README, CHANGELOG and implementation plan to 0.4.0.
+- Updated package and CMake project version, README, CHANGELOG and implementation plan to 0.5.0.
 
 ## Verification
 

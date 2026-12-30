@@ -8,12 +8,13 @@
 - [x] Implement P1–P4 incident ordering, capability matching, unit availability checks, distance/ETA ranking, and unassigned reporting.
 - [x] Provide a dependency-free Python CLI, version reporting, and packaged sample scenario.
 - [x] Keep the C++17 target functional and validate its input limits consistently with Python.
-- [x] Add 46 unit and CLI integration tests for dispatch rules, strict JSON, optimizer coverage, aggregate ETA, lexicographic tie-breaking, exhaustive-reference matching checks, workload limits, and scenario-preflight diagnostics.
+- [x] Add 51 unit and CLI integration tests for dispatch rules, strict JSON, optimizer coverage, aggregate ETA, lexicographic tie-breaking, exhaustive-reference matching checks, workload limits, and scenario-preflight diagnostics.
 - [x] Add lint, test, and build automation for Python and C++.
 - [x] Add reproducible local and container setup instructions.
 - [x] Document assumptions, limitations, configuration, security boundaries, and troubleshooting.
 - [x] Verify the 0.4.0 tie-breaking and matching-reference refinement with GitHub Actions on Python 3.10–3.13 and C++17 (run 51233429572).
 - [x] Add static scenario preflight diagnostics and the `validate --input` CLI command with unit and CLI integration tests.
+- [x] Publish a Draft 2020-12 JSON Schema and contract tests that synchronize its fields and constraints with the Python loader and domain models.
 - [ ] Verify the 0.5.0 preflight diagnostics release candidate with GitHub Actions on Python 3.10–3.13 and C++17.
 - [ ] Create and publish backup and release tags (tag creation is not exposed by the connected GitHub action set).
 - [ ] Conduct a deployment-specific safety, security, privacy, and field validation before any operational use.
