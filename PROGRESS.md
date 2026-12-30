@@ -21,7 +21,7 @@ Updated: 2026-12-30
 ## Verification
 
 - Version 0.4.0 passed GitHub Actions run 51233429572: Python 3.10, 3.11, 3.12, 3.13, Ruff, bytecode compilation, unit/CLI tests, and C++17 CMake/CTest.
-- The preflight implementation commit passed all five jobs in GitHub Actions run 52675022728. The release/documentation commit is subject to a fresh run.
+- Version 0.5.0 passed GitHub Actions run 52675412733: Python 3.10, 3.11, 3.12 and 3.13, Ruff, bytecode compilation, 51 unit/CLI/schema tests, and C++17 CMake/CTest (all five jobs successful).
 - The exhaustive-reference regression test is part of the repository suite and will run in all four Python CI jobs.
 - Docker remains unbuilt locally because the Docker CLI is unavailable.
 
