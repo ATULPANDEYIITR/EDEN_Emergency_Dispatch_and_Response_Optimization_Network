@@ -65,7 +65,10 @@ class ScenarioDiagnosticsTests(unittest.TestCase):
         self.assertEqual(result["priority_counts"], {"P1": 1, "P2": 1, "P3": 1, "P4": 0})
         self.assertEqual(result["unit_status_counts"], {"available": 2, "busy": 1, "offline": 1})
         self.assertEqual(result["incident_checks"][0]["eligible_unit_count"], 2)
-        self.assertEqual(result["incident_checks"][1]["reason"], "no_single_unit_satisfies_all_required_capabilities")
+        self.assertEqual(
+            result["incident_checks"][1]["reason"],
+            "no_single_unit_satisfies_all_required_capabilities",
+        )
 
     def test_requires_one_unit_to_hold_the_complete_capability_set(self) -> None:
         incident = make_incident("INC-1", ("fire", "medical"))
