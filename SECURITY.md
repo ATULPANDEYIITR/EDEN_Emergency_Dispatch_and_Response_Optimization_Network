@@ -1,7 +1,7 @@
 # Security policy
 
 ## Scope
-EDEN 0.1.0 is a local scenario-processing prototype. It does not expose a network listener, persist operational records, authenticate users, or connect to emergency-service systems.
+EDEN 0.5.0 is a local scenario-processing prototype. It does not expose a network listener, persist operational records, authenticate users, or connect to emergency-service systems.
 
 ## Safe operation
 - Use synthetic or appropriately de-identified scenario data.

@@ -8,6 +8,7 @@ EDEN is a local, dependency-free reference implementation for planning emergency
 
 - P1–P4 incident prioritization, with oldest incident first within the same priority.
 - Eligibility filtering by unit availability and required capabilities.
+- Static scenario preflight diagnostics report per-incident eligible-unit counts, uncovered capabilities, and unit-status totals without allocating units.
 - Haversine great-circle distance and ETA including configurable unit preparation time.
 - Deterministic tie-breaking: lexicographically older incident subsets, then stable unit ordering.
 - One assignment per available unit per planning run; unavailable and unqualified units are never selected.
@@ -44,6 +45,14 @@ Plan from a custom scenario:
 ```bash
 python -m eden plan --input path/to/scenario.json
 ```
+
+Check scenario structure and static per-incident eligibility before planning:
+
+```bash
+python -m eden validate --input path/to/scenario.json
+```
+
+The validation report shows which available units independently satisfy each incident's full capability set. It does not reserve units or model simultaneous demand, routes, travel time, or dispatch policy; use `plan` to calculate assignments.
 
 Show the installed package version:
 
@@ -93,6 +102,8 @@ Incident fields: `incident_id`, `latitude`, `longitude`, `priority`, `required_c
 
 Unit fields: `unit_id`, `latitude`, `longitude`, `capabilities`; `speed_kph`, `prep_time_minutes`, and `status` are optional. Status must be `available`, `busy`, or `offline`. Speed must be greater than zero and no more than 300 km/h. Preparation time must be between 0 and 1,440 minutes. A scenario file is limited to 1 MB.
 
+The machine-readable [JSON Schema](schemas/scenario.schema.json) supports editor and scenario-generator validation. The Python loader remains authoritative for strict decoding, record-level checks, and application-specific behavior.
+
 ## Dispatch rules
 
 1. Validate identifiers, coordinates, timestamps, capabilities, unit status, speed, and preparation time.
@@ -113,7 +124,7 @@ python -m compileall -q eden main.py tests
 python -m unittest discover -s tests -v
 ```
 
-The Python test suite contains 39 unit and CLI integration tests, including matching coverage, aggregate ETA, lexicographic tie-breaking, workload guards, and exhaustive-reference checks against small graphs.
+The Python test suite contains 51 unit and CLI integration tests, including matching coverage, aggregate ETA, lexicographic tie-breaking, workload guards, exhaustive-reference checks, scenario-preflight diagnostics, and JSON Schema contract checks.
 
 Build and test the C++ reference executable:
 
@@ -147,8 +158,10 @@ python -m eden demo
 
 - `eden/models.py`: immutable, validated incident and response-unit domain models.
 - `eden/dispatch.py`: distance/ETA calculations, eligibility filtering, and priority-tiered minimum-cost matching.
+- `eden/diagnostics.py`: static per-incident eligibility checks and scenario summary reporting.
+- `schemas/scenario.schema.json`: public JSON Schema for scenario editors and input-generation tools.
 - `eden/io.py`: bounded JSON reads, strict JSON decoding, schema validation, and record-indexed error reporting.
-- `eden/cli.py`: command-line parsing, package version, logging configuration, and JSON output.
+- `eden/cli.py`: `demo`, `plan`, and `validate` commands, package version, logging configuration, and JSON output.
 - `eden/data/demo_scenario.json`: packaged demonstration data.
 - `main.cpp`: independent C++17 reference example and self-test entry point.
 - `tests/`: Python unit and CLI integration tests.
