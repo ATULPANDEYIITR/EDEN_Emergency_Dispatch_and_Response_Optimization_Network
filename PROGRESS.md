@@ -1,6 +1,6 @@
 # EDEN progress log
 
-Updated: 2026-12-23
+Updated: 2026-12-30
 
 ## Completed
 
@@ -10,15 +10,17 @@ Updated: 2026-12-23
 - Strengthened equal-cost matching behavior: the selected incident subset now uses a lexicographic age preference rather than only an aggregate rank sum; stable unit ordering preserves reproducibility.
 - Added limits of 500 incidents and 50,000 eligible incident/unit pairs per priority tier.
 - Added brute-force reference tests. Deterministic small graphs are exhaustively enumerated and the production solver is checked for maximum cardinality and minimum total ETA.
-- Expanded the Python test suite to 39 unit and CLI tests.
+- Added static scenario preflight diagnostics, including per-incident eligible-unit counts, uncovered capabilities, availability totals, and clear reasons when no single available unit satisfies an incident.
+- Added the `eden validate --input` command and seven diagnostics/CLI integration tests.
+- Expanded the Python test suite to 46 unit and CLI tests.
 - Added algorithm documentation covering the objective hierarchy, tie costs, complexity and scope boundaries.
 - Retained numeric, JSON, coordinate, capability, availability and timestamp validation.
 - Updated package version, README, CHANGELOG and implementation plan to 0.4.0.
 
 ## Verification
 
-- Version 0.3.0 was fully green on GitHub Actions: Python 3.10, 3.11, 3.12, 3.13, Ruff, bytecode compilation and C++17 CMake/CTest all passed in run 51230922935.
-- Version 0.4.0 code and tests are pushed to `main`; hosted CI verification is pending.
+- Version 0.4.0 passed GitHub Actions run 51233429572: Python 3.10, 3.11, 3.12, 3.13, Ruff, bytecode compilation, unit/CLI tests, and C++17 CMake/CTest.
+- The preflight implementation commit passed all five jobs in GitHub Actions run 52675022728. The release/documentation commit is subject to a fresh run.
 - The exhaustive-reference regression test is part of the repository suite and will run in all four Python CI jobs.
 - Docker remains unbuilt locally because the Docker CLI is unavailable.
 
@@ -32,6 +34,6 @@ Updated: 2026-12-23
 
 ## Pending / limitations
 
-- Verify 0.4.0 on GitHub Actions across Python 3.10–3.13 and C++17.
+- Verify 0.5.0 on GitHub Actions across Python 3.10–3.13 and C++17.
 - Road-network routing, live traffic, live unit telemetry, local dispatch rules, identity/access controls, audit, privacy review, resilience and field validation remain out of scope.
 - EDEN remains an advisory planning prototype, not a certified emergency dispatch system.

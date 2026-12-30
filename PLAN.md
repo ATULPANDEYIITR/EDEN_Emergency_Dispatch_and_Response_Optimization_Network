@@ -12,7 +12,9 @@
 - [x] Add lint, test, and build automation for Python and C++.
 - [x] Add reproducible local and container setup instructions.
 - [x] Document assumptions, limitations, configuration, security boundaries, and troubleshooting.
-- [ ] Verify the 0.4.0 tie-breaking and matching-reference refinement with GitHub Actions on Python 3.10–3.13 and C++17 before marking this milestone complete.
+- [x] Verify the 0.4.0 tie-breaking and matching-reference refinement with GitHub Actions on Python 3.10–3.13 and C++17 (run 51233429572).
+- [x] Add static scenario preflight diagnostics and the `validate --input` CLI command with unit and CLI integration tests.
+- [ ] Verify the 0.5.0 preflight diagnostics release candidate with GitHub Actions on Python 3.10–3.13 and C++17.
 - [ ] Create and publish backup and release tags (tag creation is not exposed by the connected GitHub action set).
 - [ ] Conduct a deployment-specific safety, security, privacy, and field validation before any operational use.
 

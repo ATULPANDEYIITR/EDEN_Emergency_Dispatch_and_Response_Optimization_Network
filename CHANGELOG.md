@@ -2,6 +2,13 @@
 
 All notable project changes are recorded here.
 
+## [0.5.0] - 2026-12-30
+
+### Added
+- Static scenario preflight diagnostics with per-incident eligibility counts, uncovered capability reporting, and unit-status summaries.
+- CLI `validate --input` command for machine-readable checks before assignment planning.
+- Unit and CLI integration coverage for capability combinations, unavailable units, duplicate identifiers, empty scenarios, and diagnostic output.
+
 ## [0.4.0] - 2026-12-23
 
 ### Added
