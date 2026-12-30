@@ -8,7 +8,7 @@
 - [x] Implement P1–P4 incident ordering, capability matching, unit availability checks, distance/ETA ranking, and unassigned reporting.
 - [x] Provide a dependency-free Python CLI, version reporting, and packaged sample scenario.
 - [x] Keep the C++17 target functional and validate its input limits consistently with Python.
-- [x] Add 39 unit and CLI integration tests for dispatch rules, strict JSON, optimizer coverage, aggregate ETA, lexicographic tie-breaking, exhaustive-reference matching checks, and workload limits.
+- [x] Add 46 unit and CLI integration tests for dispatch rules, strict JSON, optimizer coverage, aggregate ETA, lexicographic tie-breaking, exhaustive-reference matching checks, workload limits, and scenario-preflight diagnostics.
 - [x] Add lint, test, and build automation for Python and C++.
 - [x] Add reproducible local and container setup instructions.
 - [x] Document assumptions, limitations, configuration, security boundaries, and troubleshooting.
