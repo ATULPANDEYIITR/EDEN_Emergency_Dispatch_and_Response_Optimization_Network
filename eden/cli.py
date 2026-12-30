@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
+from .diagnostics import analyze_scenario
 from .dispatch import plan_dispatch
 from .io import load_scenario
 
@@ -26,6 +27,13 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers.add_parser("demo", help="run the bundled demonstration scenario")
     plan_parser = subparsers.add_parser("plan", help="plan assignments from a JSON file")
     plan_parser.add_argument("--input", required=True, type=Path, help="scenario JSON file")
+    validate_parser = subparsers.add_parser(
+        "validate",
+        help="check scenario structure and static per-incident unit eligibility",
+    )
+    validate_parser.add_argument(
+        "--input", required=True, type=Path, help="scenario JSON file"
+    )
     return parser
 
 
@@ -38,11 +46,14 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = build_parser()
     args = parser.parse_args(argv)
-    scenario_path = args.input if args.command == "plan" else DEFAULT_SCENARIO
+    scenario_path = args.input if args.command in {"plan", "validate"} else DEFAULT_SCENARIO
 
     try:
         incidents, units = load_scenario(scenario_path)
-        result = plan_dispatch(incidents, units).to_dict()
+        if args.command == "validate":
+            result = analyze_scenario(incidents, units).to_dict()
+        else:
+            result = plan_dispatch(incidents, units).to_dict()
     except (OSError, ValueError, TypeError) as exc:
         logging.error("dispatch planning failed: %s", exc)
         return 2
